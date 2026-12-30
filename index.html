@@ -204,3 +204,16 @@ function simulate(){
 
  document.getElementById("explanation").textContent=
  explanation+" Ce résultat ne prédit pas le marché.";
+let item=document.createElement("p");
+ item.textContent=
+ new Date().toLocaleTimeString()+" | "+
+ document.getElementById("market").value+
+ " | "+result+" DÉMO";
+
+ item.style.color=color;
+ document.getElementById("history").prepend(item);
+}
+</script>
+
+</body>
+</html>
