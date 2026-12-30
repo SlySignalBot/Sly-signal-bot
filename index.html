@@ -1,1 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLY SIGNAL BOT</title>
+<style>
+* {box-sizing:border-box;}
+body {
+ background:#0b1120;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:15px;
+ max-width:700px;
+ margin:auto;
+}
+h1 {
+ color:#38bdf8;
+ text-align:center;
+}
+.panel {
+ background:#182235;
+ padding:20px;
+ border-radius:15px;
+ margin-bottom:15px;
+}
+select,button {
+ width:100%;
+ padding:15px;
+ margin:10px 0;
+ border:0;
+ border-radius:10px;
+ font-size:16px;
+}
+select {
+ background:#263449;
+ color:white;
+}
+button {
+ background:#38bdf8;
+ color:#0b1120;
+ font-weight:bold;
+ cursor:pointer;
+}
+canvas {
+ width:100%;
+ background:#0b1120;
+ border-radius:10px;
+}
+#result {
+ font-size:30px;
+ font-weight:bold;
+ text-align:center;
+}
+small {color:#94a3b8;}
+</style>
+</head>
+<body>
 
+<h1>SLY SIGNAL BOT</h1>
+<p>Simulateur Forex éducatif</p>
+
+<div class="panel">
+<label>Marché fictif</label>
+<select id="market">
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+<option>USD/CAD</option>
+<option>USD/JPY</option>
+</select>
+
+<button onclick="simulate()">
+GÉNÉRER UN SIGNAL DÉMO
+</button>
+</div>
+
+<div class="panel">
+<h2>Graphique simulé</h2>
+<canvas id="chart" width="600" height="320"></canvas>
+<small>Données fictives, sans cours réel.</small>
+</div>
+
+<div class="panel">
+<h2>Résultat de simulation</h2>
+<div id="result">EN ATTENTE</div>
+<p id="explanation"></p>
+</div>
+
+<div class="panel">
+<h2>Indicateurs techniques</h2>
+<p id="rsi">RSI 14 : --</p>
+<p id="ema20">EMA 20 : --</p>
+<p id="ema50">EMA 50 : --</p>
+</div>
+
+<div class="panel">
+<h2>Historique démo</h2>
+<div id="history"></div>
+</div>
+
+<p><small>
+Simulation éducative uniquement.
+Aucun signal réel ni ordre de trading.
+</small></p>
+
+<script>
+function ema(data,period){
+ let value=data[0];
+ let k=2/(period+1);
+ for(let i=1;i<data.length;i++){
+ value=data[i]*k+value*(1-k);
+ }
+ return value;
+}
+
+function rsi(data){
+ let gain=0;
+ let loss=0;
+ for(let i=1;i<=14;i++){
+ let d=data[i]-data[i-1];
+ gain+=Math.max(d,0);
+ loss+=Math.max(-d,0);
+ }
+ gain/=14;
+ loss/=14;
+ for(let i=15;i<data.length;i++){
+ let d=data[i]-data[i-1];
+ gain=(gain*13+Math.max(d,0))/14;
+ loss=(loss*13+Math.max(-d,0))/14;
+ }
+ if(loss===0)return gain===0?50:100;
+ return 100-100/(1+gain/loss);
+}
+
+function simulate(){
+ const data=[100];
+ const trend=(Math.random()-0.5)*0.5;
+
+ for(let i=1;i<80;i++){
+ data.push(data[i-1]+trend+(Math.random()-0.5));
+ }
+
+ const canvas=document.getElementById("chart");
+ const ctx=canvas.getContext("2d");
+ const w=canvas.width;
+ const h=canvas.height;
+
+ ctx.clearRect(0,0,w,h);
+
+ const min=Math.min(...data)-0.1;
+ const max=Math.max(...data)+0.1;
+
+ ctx.strokeStyle="#263449";
+ ctx.lineWidth=1;
+
+ for(let i=1;i<6;i++){
+ ctx.beginPath();
+ ctx.moveTo(0,i*h/6);
+ ctx.lineTo(w,i*h/6);
+ ctx.stroke();
+ }
+
+ for(let i=1;i<data.length;i++){
+ let x1=10+(i-1)*(w-20)/(data.length-1);
+ let x2=10+i*(w-20)/(data.length-1);
+ let y1=h-15-(data[i-1]-min)/(max-min)*(h-30);
+ let y2=h-15-(data[i]-min)/(max-min)*(h-30);
+
+ ctx.strokeStyle=data[i]>=data[i-1]?"#4ade80":"#f87171";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.moveTo(x1,y1);
+ ctx.lineTo(x2,y2);
+ ctx.stroke();
+ }
+
+ document.getElementById("rsi").textContent=
+ "RSI 14 : "+rsi(data).toFixed(2);
+
+ document.getElementById("ema20").textContent=
+ "EMA 20 : "+ema(data,20).toFixed(2);
+
+ document.getElementById("ema50").textContent=
+ "EMA 50 : "+ema(data,50).toFixed(2);
+
+ let change=data[data.length-1]-data[0];
+ let result="WAIT";
+ let color="#facc15";
+ let explanation="Variation fictive faible.";
+
+ if(change>2){
+ result="BUY";
+ color="#4ade80";
+ explanation="Exemple fictif de hausse observée.";
+ }else if(change<-2){
+ result="SELL";
+ color="#f87171";
+ explanation="Exemple fictif de baisse observée.";
+ }
+
+ let output=document.getElementById("result");
+ output.textContent=result+" — DÉMO";
+ output.style.color=color;
+
+ document.getElementById("explanation").textContent=
+ explanation+" Ce résultat ne prédit pas le marché.";
