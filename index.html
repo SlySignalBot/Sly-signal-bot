@@ -1,1 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLY SIGNAL BOT</title>
 
+<style>
+body {
+ background:#0b1120;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:15px;
+}
+h1 {
+ color:#38bdf8;
+ text-align:center;
+}
+.panel {
+ background:#182235;
+ padding:18px;
+ border-radius:15px;
+ margin-bottom:15px;
+}
+select,button {
+ width:100%;
+ padding:15px;
+ margin:10px 0;
+ border:0;
+ border-radius:10px;
+ font-size:16px;
+ box-sizing:border-box;
+}
+select {
+ background:#263449;
+ color:white;
+}
+button {
+ background:#38bdf8;
+ color:#0b1120;
+ font-weight:bold;
+}
+#chart {
+ width:100%;
+ height:450px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>SLY SIGNAL BOT</h1>
+<p>Observation éducative des marchés</p>
+
+<div class="panel">
+
+<label>Choisir un marché</label>
+
+<select id="market">
+<option value="FX:EURUSD">EUR/USD</option>
+<option value="FX:GBPUSD">GBP/USD</option>
+<option value="FX:USDCAD">USD/CAD</option>
+<option value="FX:USDJPY">USD/JPY</option>
+<option value="FX:AUDUSD">AUD/USD</option>
+<option value="FX:EURGBP">EUR/GBP</option>
+<option value="BITSTAMP:BTCUSD">Bitcoin</option>
+<option value="BITSTAMP:ETHUSD">Ethereum</option>
+<option value="OANDA:XAUUSD">Gold</option>
+</select>
+
+<label>Intervalle du graphique</label>
+
+<select id="duration">
+<option value="1">1 minute</option>
+<option value="2">2 minutes</option>
+<option value="3">3 minutes</option>
+<option value="4">4 minutes</option>
+<option value="5">5 minutes</option>
+</select>
+
+<button onclick="loadChart()">
+AFFICHER LE GRAPHIQUE
+</button>
+
+</div>
+
+<div class="panel">
+<h3>Graphique du marché</h3>
+<div id="chart"></div>
+<p id="status">Chargement...</p>
+</div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+
+<script>
+
+function loadChart(){
+
+ const market =
+ document.getElementById("market").value;
+
+ const duration =
+ document.getElementById("duration").value;
+
+ document.getElementById("chart").innerHTML="";
+
+ if(typeof TradingView === "undefined"){
+ document.getElementById("status").textContent =
+ "TradingView indisponible.";
+ return;
+ }
+
+ new TradingView.widget({
+  "autosize":true,
+  "symbol":market,
+  "interval":duration,
+  "timezone":"America/Toronto",
+  "theme":"dark",
+  "style":"1",
+  "locale":"fr",
+  "allow_symbol_change":false,
+  "container_id":"chart"
+ });
+
+ document.getElementById("status").textContent =
+ market+" | "+duration+" min";
+}
+
+loadChart();
+
+</script>
+
+<p>Outil éducatif uniquement.
+Aucune recommandation de trading.</p>
+
+</body>
+</html>
